@@ -34,6 +34,9 @@ def main() -> int:
     width = int.from_bytes(header[16:20], "big")
     height = int.from_bytes(header[20:24], "big")
     size = os.path.getsize(dest)
+    if size > 1048576 or width > 1024 or height > 1024:
+        print(f"entry.png exceeds the judge gate: {size} bytes, {width}x{height} (max 1 MiB, 1024x1024)", file=sys.stderr)
+        return 1
     print(f"entry.png OK: {size} bytes, {width}x{height}")
     return 0
 

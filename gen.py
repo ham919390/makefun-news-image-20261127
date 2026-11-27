@@ -259,6 +259,10 @@ rule(d, M, W - M, fy + 88, 2)
 centered(d, "THE DAILY DISPATCH  •  All the world's news, on one page.",
          font(SERIF_I, 28), W // 2, fy + 104, color=GREY)
 
+# The judge gate only accepts images of at most 1024x1024 pixels, so shrink
+# the finished page to fit inside that box, keeping the aspect ratio.
+img = img.resize((724, 1024), Image.LANCZOS)
+
 # The grader runs with the repo directory read-only, so when the
 # environment names an output directory, write the image there instead.
 _out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
