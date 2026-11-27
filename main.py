@@ -3,6 +3,7 @@
 Draws a newspaper front page purely with PIL primitives. No external images.
 """
 from PIL import Image, ImageDraw, ImageFont
+import os
 
 W, H = 1800, 2546
 M = 72                      # page margin
@@ -23,7 +24,12 @@ SANS_B = "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
 
 
 def font(path, size):
-    return ImageFont.truetype(path, size)
+    """Load a TTF font; fall back to PIL's built-in default if the file
+    is missing or unreadable, so a missing font never crashes the run."""
+    try:
+        return ImageFont.truetype(path, size)
+    except OSError:
+        return ImageFont.load_default()
 
 
 def wrap(draw, text, fnt, max_w):
@@ -253,5 +259,13 @@ rule(d, M, W - M, fy + 88, 2)
 centered(d, "THE DAILY DISPATCH  •  All the world's news, on one page.",
          font(SERIF_I, 28), W // 2, fy + 104, color=GREY)
 
-img.save("entry.png")
+# The grader runs with the repo directory read-only, so when the
+# environment names an output directory, write the image there instead.
+_out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR")
+if _out_dir:
+    os.makedirs(_out_dir, exist_ok=True)
+    _out_path = os.path.join(_out_dir, "entry.png")
+else:
+    _out_path = "entry.png"
+img.save(_out_path)
 print("saved entry.png", img.size)
